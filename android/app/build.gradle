@@ -1,8 +1,16 @@
 plugins {
   id 'com.android.application'
-  id 'kotlin-android'
-  id 'kotlin-kapt'
 }
+
+// Capacitor 9 / AGP 9: Kotlin is built into the Android Gradle Plugin; version values come from variables.gradle
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def androidx_core_ktx_version = rootProject.ext.androidx_core_ktx_version
+def androidx_media_version = rootProject.ext.androidx_media_version
+def kotlin_coroutines_version = rootProject.ext.kotlin_coroutines_version
+def exoplayer_version = rootProject.ext.exoplayer_version
+def glide_version = rootProject.ext.glide_version
 
 kotlin {
   kotlinDaemonJvmArgs = [
@@ -19,23 +27,23 @@ kotlin {
     "--add-opens=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED"
   ]
 
-  jvmToolchain(17)
+  jvmToolchain(21)
+
+  compilerOptions {
+    freeCompilerArgs.add('-Xjvm-default=all')
+  }
 }
 
 android {
-  namespace 'com.audiobookshelf.app'
+  namespace = 'com.audiobookshelf.app'
   buildFeatures {
     viewBinding true
     buildConfig true
   }
-  kotlinOptions {
-    freeCompilerArgs = ['-Xjvm-default=all']
-  }
-  compileSdk rootProject.ext.compileSdkVersion
+  compileSdk = rootProject.ext.compileSdkVersion
   defaultConfig {
     applicationId "com.audiobookshelf.app"
     minSdkVersion rootProject.ext.minSdkVersion
-    targetSdkVersion rootProject.ext.targetSdkVersion
     versionCode 118
     versionName "0.14.0-beta"
     testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -53,19 +61,16 @@ android {
       applicationIdSuffix ".debug"
       versionNameSuffix "-debug"
       minifyEnabled false
-      proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
     }
     release {
       minifyEnabled false
-      proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+      proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
     }
   }
 }
 
 repositories {
-  flatDir {
-    dirs '../capacitor-cordova-android-plugins/src/main/libs', 'libs'
-  }
   mavenCentral()
 }
 
@@ -88,8 +93,6 @@ dependencies {
 
   implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
   implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
-
-  implementation project(':capacitor-cordova-android-plugins')
 
   implementation "androidx.core:core-ktx:$androidx_core_ktx_version"
   implementation "androidx.work:work-runtime-ktx:2.9.1"
