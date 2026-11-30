@@ -9,6 +9,13 @@ export default defineNuxtConfig({
     public: 'public'
   },
 
+  // Pages update fields of their asyncData objects in place (Nuxt 2 data was deeply reactive)
+  experimental: {
+    defaults: {
+      useAsyncData: { deep: true }
+    }
+  },
+
   // Static SPA bundled into the Capacitor shells
   ssr: false,
   telemetry: false,

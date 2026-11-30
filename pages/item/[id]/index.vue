@@ -159,7 +159,6 @@
     <!-- modals -->
     <modals-item-more-menu-modal v-model="showMoreMenu" :library-item="libraryItem" :rss-feed="rssFeed" v-model:processing="processing" />
 
-    <modals-select-local-folder-modal v-model="showSelectLocalFolder" :media-type="mediaType" @select="selectedLocalFolder" />
 
     <modals-fullscreen-cover v-model="showFullscreenCover" :library-item="libraryItem" />
 
@@ -214,7 +213,6 @@ export default defineNuxtComponent({
   data() {
     return {
       processing: false,
-      showSelectLocalFolder: false,
       showMoreMenu: false,
       showFullscreenCover: false,
       coverRgb: null,
@@ -607,10 +605,6 @@ export default defineNuxtComponent({
         return this.$toast.error(`Error: ${folderObj.error || 'Unknown Error'}`)
       }
       return folderObj
-    },
-    selectedLocalFolder(localFolder) {
-      this.showSelectLocalFolder = false
-      this.download(localFolder)
     },
     async downloadClick() {
       if (this.downloadItem || this.startingDownload) return

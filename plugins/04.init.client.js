@@ -13,22 +13,33 @@ import { legacyContext, legacyInject, setGlobals } from '~/utils/nuxtCompat'
 
 const globals = {}
 
-// Calls the bound handler when a click lands outside the element (replaces v-click-outside)
+// Calls the bound handler when a tap or click lands outside the element.
+// Same behaviour as the v-click-outside library it replaces: touchstart on touch screens, click otherwise,
+// listening on the document element, armed on the next tick so the opening click doesn't close it.
+const clickOutsideEvents = typeof window !== 'undefined' && 'ontouchstart' in window ? ['touchstart'] : ['click']
 const clickOutside = {
   mounted(el, binding) {
+    el.__clickOutsideBinding = binding.value
     el.__clickOutsideHandler = (event) => {
       if (el === event.target || el.contains(event.target)) return
-      const value = binding.value
+      const value = el.__clickOutsideBinding
       const handler = typeof value === 'function' ? value : value?.handler
       if (typeof handler === 'function') handler(event)
     }
-    setTimeout(() => {
-      document.addEventListener('click', el.__clickOutsideHandler, true)
+    el.__clickOutsideTimer = setTimeout(() => {
+      el.__clickOutsideTimer = null
+      clickOutsideEvents.forEach((name) => document.documentElement.addEventListener(name, el.__clickOutsideHandler, false))
     }, 0)
   },
+  updated(el, binding) {
+    // keep the latest handler without re-registering listeners
+    el.__clickOutsideBinding = binding.value
+  },
   unmounted(el) {
-    document.removeEventListener('click', el.__clickOutsideHandler, true)
+    clearTimeout(el.__clickOutsideTimer)
+    clickOutsideEvents.forEach((name) => document.documentElement.removeEventListener(name, el.__clickOutsideHandler, false))
     delete el.__clickOutsideHandler
+    delete el.__clickOutsideBinding
   }
 }
 
