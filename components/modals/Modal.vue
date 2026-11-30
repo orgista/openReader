@@ -14,8 +14,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     processing: Boolean,
     persistent: {
       type: Boolean,
@@ -52,10 +53,10 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     modalHeight() {
@@ -106,7 +107,7 @@ export default {
     this.el.style.opacity = 1
     this.el.remove()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$eventBus.$off('close-modal', this.closeModalEvt)
   }
 }

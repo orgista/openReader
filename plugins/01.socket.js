@@ -1,5 +1,6 @@
 import { io } from 'socket.io-client'
 import EventEmitter from 'events'
+import { legacyContext, legacyInject } from '~/utils/nuxtCompat'
 
 class ServerSocket extends EventEmitter {
   constructor(store) {
@@ -133,6 +134,9 @@ class ServerSocket extends EventEmitter {
   }
 }
 
-export default ({ app, store }, inject) => {
+export default defineNuxtPlugin((nuxtApp) => {
+  const { app, store } = legacyContext(nuxtApp)
+  const inject = legacyInject(nuxtApp)
+
   inject('socket', new ServerSocket(store))
-}
+})

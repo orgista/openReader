@@ -10,8 +10,8 @@
     </div>
 
     <div class="w-full" :class="{ 'py-6': altViewEnabled }">
-      <template v-for="(shelf, index) in shelves">
-        <bookshelf-shelf :key="shelf.id" :label="getShelfLabel(shelf)" :entities="shelf.entities" :type="shelf.type" :style="{ zIndex: shelves.length - index }" />
+      <template v-for="(shelf, index) in shelves" :key="shelf.id">
+        <bookshelf-shelf :label="getShelfLabel(shelf)" :entities="shelf.entities" :type="shelf.type" :style="{ zIndex: shelves.length - index }" />
       </template>
     </div>
 
@@ -343,7 +343,7 @@ export default {
     console.log(`[categories] mounted so fetching categories`)
     this.fetchCategories()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.removeListeners()
   }
 }

@@ -21,18 +21,18 @@
 }
 
 .slide-enter-to,
-.slide-leave {
+.slide-leave-from {
   max-height: 600px;
   overflow: hidden;
 }
 
-.slide-enter,
+.slide-enter-from,
 .slide-leave-to {
   overflow: hidden;
   max-height: 0;
 }
 
-.menu-enter,
+.menu-enter-from,
 .menu-leave-active {
   transform: translateY(-15px);
 }
@@ -45,7 +45,7 @@
   transition: all 0.1s;
 }
 
-.menu-enter,
+.menu-enter-from,
 .menu-leave-active {
   opacity: 0;
 }

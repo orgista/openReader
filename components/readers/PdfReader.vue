@@ -14,7 +14,7 @@
     <div class="h-full flex items-center justify-center">
       <div :style="{ width: pdfWidth + 'px', height: pdfHeight + 'px' }" class="w-full h-full overflow-auto">
         <div v-if="loadedRatio > 0 && loadedRatio < 1" style="background-color: green; color: white; text-align: center" :style="{ width: loadedRatio * 100 + '%' }">{{ Math.floor(loadedRatio * 100) }}%</div>
-        <pdf v-if="pdfDocInitParams" ref="pdf" class="m-auto z-10 border border-black border-opacity-20 shadow-md bg-white" :src="pdfDocInitParams" :page="page" :rotate="rotate" @progress="loadedRatio = $event" @error="error" @num-pages="numPagesLoaded" @link-clicked="page = $event" @loaded="loadedEvt"></pdf>
+        <vue-pdf-embed v-if="pdfDocInitParams" ref="pdf" class="m-auto z-10 border border-black border-opacity-20 shadow-md bg-white" :source="pdfDocInitParams" :page="page" :rotation="rotate" :width="pdfWidth" @progress="onProgress" @loading-failed="error" @internal-link-clicked="page = $event" @loaded="loadedEvt" />
       </div>
     </div>
 
@@ -26,11 +26,11 @@
 </template>
 
 <script>
-import pdf from '@teckel/vue-pdf'
+import VuePdfEmbed from 'vue-pdf-embed'
 
 export default {
   components: {
-    pdf
+    VuePdfEmbed
   },
   props: {
     url: String,
@@ -149,7 +149,12 @@ export default {
         })
       }
     },
-    loadedEvt() {
+    onProgress({ loaded, total }) {
+      this.loadedRatio = total ? loaded / total : 0
+    },
+    loadedEvt(pdfDocument) {
+      this.loadedRatio = 1
+      this.numPagesLoaded(pdfDocument?.numPages)
       if (this.savedPage && this.savedPage > 0 && this.savedPage <= this.numPages) {
         this.page = this.savedPage
       }
@@ -248,7 +253,7 @@ export default {
 
     this.init()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     if (screen.orientation) {
       // Not available on ios
       screen.orientation.removeEventListener('change', this.screenOrientationChange)

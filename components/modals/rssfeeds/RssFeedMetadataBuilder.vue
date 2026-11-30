@@ -31,8 +31,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue'],
   props: {
-    value: {
+    modelValue: {
       type: Object,
       default: () => {
         return {
@@ -52,33 +53,33 @@ export default {
   computed: {
     preventIndexing: {
       get() {
-        return this.value.preventIndexing
+        return this.modelValue.preventIndexing
       },
       set(value) {
-        this.$emit('input', {
-          ...this.value,
+        this.$emit('update:modelValue', {
+          ...this.modelValue,
           preventIndexing: value
         })
       }
     },
     ownerName: {
       get() {
-        return this.value.ownerName
+        return this.modelValue.ownerName
       },
       set(value) {
-        this.$emit('input', {
-          ...this.value,
+        this.$emit('update:modelValue', {
+          ...this.modelValue,
           ownerName: value
         })
       }
     },
     ownerEmail: {
       get() {
-        return this.value.ownerEmail
+        return this.modelValue.ownerEmail
       },
       set(value) {
-        this.$emit('input', {
-          ...this.value,
+        this.$emit('update:modelValue', {
+          ...this.modelValue,
           ownerEmail: value
         })
       }

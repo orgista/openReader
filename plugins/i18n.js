@@ -1,7 +1,13 @@
-import Vue from 'vue'
+import { reactive } from 'vue'
 import { Capacitor } from '@capacitor/core'
 import { AbsDownloader, AbsFileSystem } from '@/plugins/capacitor'
 import enUsStrings from '../strings/en-us.json'
+import { eventBus } from '~/utils/eventBus'
+import { setGlobals } from '~/utils/nuxtCompat'
+
+const globals = {}
+let vueGlobals = null
+const stringFiles = import.meta.glob('../strings/*.json')
 
 const defaultCode = 'en-us'
 let $localStore = null
@@ -46,47 +52,47 @@ function supplant(str, subs) {
 function syncDownloadNotificationStrings() {
   if (Capacitor.getPlatform() !== 'android') return
   AbsDownloader.setDownloadNotificationStrings({
-    preparing: Vue.prototype.$strings.MessagePreparingDownloads,
-    downloadingFile: Vue.prototype.$strings.MessageDownloadingFile,
-    waitingForStorage: Vue.prototype.$strings.MessageWaitingForAvailableStorage,
-    downloads: Vue.prototype.$strings.HeaderDownloads,
-    cancel: Vue.prototype.$strings.ButtonCancel
+    preparing: globals.$strings.MessagePreparingDownloads,
+    downloadingFile: globals.$strings.MessageDownloadingFile,
+    waitingForStorage: globals.$strings.MessageWaitingForAvailableStorage,
+    downloads: globals.$strings.HeaderDownloads,
+    cancel: globals.$strings.ButtonCancel
   }).catch((error) => console.warn('Failed to update download notification strings', error))
   AbsFileSystem.setFolderPickerStrings({
-    writeAccessRequired: Vue.prototype.$strings.MessageStorageWriteAccessRequired,
-    allow: Vue.prototype.$strings.ButtonAllow,
-    cancel: Vue.prototype.$strings.ButtonCancel,
-    accessDenied: Vue.prototype.$strings.MessageStorageAccessDenied,
-    permissionDenied: Vue.prototype.$strings.MessageStoragePermissionDenied
+    writeAccessRequired: globals.$strings.MessageStorageWriteAccessRequired,
+    allow: globals.$strings.ButtonAllow,
+    cancel: globals.$strings.ButtonCancel,
+    accessDenied: globals.$strings.MessageStorageAccessDenied,
+    permissionDenied: globals.$strings.MessageStoragePermissionDenied
   }).catch((error) => console.warn('Failed to update folder picker strings', error))
 }
 
-Vue.prototype.$languageCodeOptions = Object.keys(languageCodeMap).map((code) => {
+globals.$languageCodeOptions = Object.keys(languageCodeMap).map((code) => {
   return {
     text: languageCodeMap[code].label,
     value: code
   }
 })
 
-Vue.prototype.$languageCodes = {
+globals.$languageCodes = reactive({
   default: defaultCode,
   current: defaultCode,
   local: null,
   server: null
-}
+})
 
-Vue.prototype.$strings = { ...enUsStrings }
+globals.$strings = reactive({ ...enUsStrings })
 
-Vue.prototype.$getString = (key, subs) => {
-  if (!Vue.prototype.$strings[key]) return ''
+globals.$getString = (key, subs) => {
+  if (!globals.$strings[key]) return ''
   if (subs && Array.isArray(subs) && subs.length) {
-    return supplant(Vue.prototype.$strings[key], subs)
+    return supplant(globals.$strings[key], subs)
   }
-  return Vue.prototype.$strings[key]
+  return globals.$strings[key]
 }
 
-Vue.prototype.$formatNumber = (num) => {
-  return Intl.NumberFormat(Vue.prototype.$languageCodes.current).format(num)
+globals.$formatNumber = (num) => {
+  return Intl.NumberFormat(globals.$languageCodes.current).format(num)
 }
 
 var translations = {
@@ -95,7 +101,9 @@ var translations = {
 
 function loadTranslationStrings(code) {
   return new Promise((resolve) => {
-    import(`../strings/${code}`)
+    const load = stringFiles[`../strings/${code}.json`]
+    if (!load) return resolve(null)
+    load()
       .then((fileContents) => {
         resolve(fileContents.default)
       })
@@ -108,7 +116,7 @@ function loadTranslationStrings(code) {
 
 async function loadi18n(code) {
   if (!code) return false
-  if (Vue.prototype.$languageCodes.current == code) {
+  if (globals.$languageCodes.current == code) {
     // already set
     return false
   }
@@ -120,31 +128,31 @@ async function loadi18n(code) {
   }
 
   translations[code] = strings
-  Vue.prototype.$languageCodes.current = code
+  globals.$languageCodes.current = code
   $localStore.setLanguage(code)
 
-  for (const key in Vue.prototype.$strings) {
-    Vue.prototype.$strings[key] = strings[key] || translations[defaultCode][key]
+  for (const key in globals.$strings) {
+    globals.$strings[key] = strings[key] || translations[defaultCode][key]
   }
 
-  Vue.prototype.$setDateFnsLocale(languageCodeMap[code].dateFnsLocale)
+  vueGlobals.$setDateFnsLocale(languageCodeMap[code].dateFnsLocale)
   syncDownloadNotificationStrings()
 
-  this.$eventBus.$emit('change-lang', code)
+  eventBus.$emit('change-lang', code)
   return true
 }
 
-Vue.prototype.$setLanguageCode = loadi18n
+globals.$setLanguageCode = loadi18n
 
 // Set the servers default language code, does not override users local language code
-Vue.prototype.$setServerLanguageCode = (code) => {
+globals.$setServerLanguageCode = (code) => {
   if (!code) return
 
   if (!languageCodeMap[code]) {
     console.warn('invalid server language in', code)
   } else {
-    Vue.prototype.$languageCodes.server = code
-    if (!Vue.prototype.$languageCodes.local && code !== defaultCode) {
+    globals.$languageCodes.server = code
+    if (!globals.$languageCodes.local && code !== defaultCode) {
       loadi18n(code)
     }
   }
@@ -159,12 +167,14 @@ async function initialize() {
     console.warn('Invalid local language code', localLanguage)
     $localStore.setLanguage(defaultCode)
   } else {
-    Vue.prototype.$languageCodes.local = localLanguage
+    globals.$languageCodes.local = localLanguage
     loadi18n(localLanguage)
   }
 }
 
-export default ({ app, store }, inject) => {
-  $localStore = app.$localStore
+export default defineNuxtPlugin((nuxtApp) => {
+  $localStore = nuxtApp.$localStore
+  vueGlobals = nuxtApp.vueApp.config.globalProperties
+  setGlobals(nuxtApp, globals)
   initialize().finally(syncDownloadNotificationStrings)
-}
+})

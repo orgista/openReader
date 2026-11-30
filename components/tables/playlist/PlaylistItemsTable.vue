@@ -10,14 +10,15 @@
       <div class="flex-grow" />
       <p v-if="totalDuration" class="text-sm text-fg">{{ totalDurationPretty }}</p>
     </div>
-    <template v-for="item in items">
-      <tables-playlist-item-table-row :key="item.id" :item="item" :playlist-id="playlistId" @showMore="showMore" />
+    <template v-for="item in items" :key="item.id">
+      <tables-playlist-item-table-row :item="item" :playlist-id="playlistId" @showMore="showMore" />
     </template>
   </div>
 </template>
 
 <script>
 export default {
+  emits: ['showMore'],
   props: {
     playlistId: String,
     items: {

@@ -23,8 +23,8 @@
           </div>
         </div>
         <div class="w-full h-full" v-else>
-          <template v-for="bookmark in bookmarks">
-            <modals-bookmarks-bookmark-item :key="bookmark.id" :highlight="currentTime === bookmark.time" :bookmark="bookmark" :playback-rate="_playbackRate" @click="clickBookmark" @edit="editBookmark" @delete="deleteBookmark" />
+          <template v-for="bookmark in bookmarks" :key="bookmark.id">
+            <modals-bookmarks-bookmark-item :highlight="currentTime === bookmark.time" :bookmark="bookmark" :playback-rate="_playbackRate" @click="clickBookmark" @edit="editBookmark" @delete="deleteBookmark" />
           </template>
           <div v-if="!bookmarks.length" class="flex h-32 items-center justify-center">
             <p class="text-xl">{{ $strings.MessageNoBookmarks }}</p>
@@ -44,8 +44,9 @@
 import { Dialog } from '@capacitor/dialog'
 
 export default {
+  emits: ['update:modelValue', 'select'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     bookmarks: {
       type: Array,
       default: () => []
@@ -78,10 +79,10 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     canCreateBookmark() {

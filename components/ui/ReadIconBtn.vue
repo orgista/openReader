@@ -13,6 +13,7 @@
 
 <script>
 export default {
+  emits: ['click'],
   props: {
     isRead: Boolean,
     disabled: Boolean,

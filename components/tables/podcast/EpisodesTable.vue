@@ -38,8 +38,8 @@
       </div>
     </div>
 
-    <template v-for="episode in episodesSorted">
-      <tables-podcast-episode-row :episode="episode" :local-episode="localEpisodeMap[episode.id]" :library-item-id="libraryItemId" :local-library-item-id="localLibraryItemId" :is-local="isLocal" :sort-key="sortKey" :key="episode.id" @addToPlaylist="addEpisodeToPlaylist" />
+    <template v-for="episode in episodesSorted" :key="episode.id">
+      <tables-podcast-episode-row :episode="episode" :local-episode="localEpisodeMap[episode.id]" :library-item-id="libraryItemId" :local-library-item-id="localLibraryItemId" :is-local="isLocal" :sort-key="sortKey" @addToPlaylist="addEpisodeToPlaylist" />
     </template>
 
     <!-- Huhhh?
@@ -50,7 +50,7 @@
 
     <modals-podcast-episodes-feed-modal v-model="showPodcastEpisodeFeed" :library-item="libraryItem" :episodes="podcastFeedEpisodes" />
 
-    <modals-order-modal v-model="showSortModal" :order-by.sync="sortKey" :descending.sync="sortDesc" episodes />
+    <modals-order-modal v-model="showSortModal" v-model:orderBy="sortKey" v-model:descending="sortDesc" episodes />
   </div>
 </template>
 
@@ -339,7 +339,7 @@ export default {
     this.$socket.$on('episode_download_started', this.episodeDownloadStarted)
     this.$socket.$on('episode_download_finished', this.episodeDownloadFinished)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$socket.$off('episode_download_queued', this.episodeDownloadQueued)
     this.$socket.$off('episode_download_started', this.episodeDownloadStarted)
     this.$socket.$off('episode_download_finished', this.episodeDownloadFinished)

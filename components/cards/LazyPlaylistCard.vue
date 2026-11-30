@@ -47,7 +47,7 @@ export default {
       return this.playlist ? this.playlist.items || [] : []
     },
     store() {
-      return this.$store || this.$nuxt.$store
+      return this.$store
     },
     currentLibraryId() {
       return this.store.state.libraries.currentLibraryId
@@ -62,12 +62,15 @@ export default {
     },
     clickCard() {
       if (!this.playlist) return
-      var router = this.$router || this.$nuxt.$router
+      var router = this.$router
       router.push(`/playlist/${this.playlist.id}`)
     },
     destroy() {
-      // destroy the vue listeners, etc
-      this.$destroy()
+      // unmount the card (it was mounted on its own by the bookshelf)
+      if (this._unmountCard) {
+        this._unmountCard()
+        return
+      }
 
       // remove the element from the DOM
       if (this.$el && this.$el.parentNode) {

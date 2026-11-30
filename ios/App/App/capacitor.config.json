@@ -1,7 +1,7 @@
 {
 	"appId": "com.audiobookshelf.app",
 	"appName": "audiobookshelf-app",
-	"webDir": "dist",
+	"webDir": ".output/public",
 	"plugins": {
 		"CapacitorHttp": {
 			"enabled": false
@@ -15,7 +15,6 @@
 		"androidScheme": "http"
 	},
 	"packageClassList": [
-		"FileSharerPlugin",
 		"KeepAwakePlugin",
 		"VolumeButtonsPlugin",
 		"AppPlugin",
@@ -26,6 +25,8 @@
 		"CAPNetworkPlugin",
 		"PreferencesPlugin",
 		"StatusBarPlugin",
-		"CDVPlugin"
+		"FileSharerPlugin",
+		"CDVPlugin",
+		"CordovaPlugin"
 	]
 }

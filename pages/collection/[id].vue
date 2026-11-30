@@ -32,8 +32,10 @@
 </template>
 
 <script>
-export default {
-  async asyncData({ store, params, app, redirect, route }) {
+import { legacyPageContext } from '~/utils/nuxtCompat'
+export default defineNuxtComponent({
+  async asyncData(nuxtApp) {
+    const { store, params, app, redirect, route } = legacyPageContext(nuxtApp)
     if (!store.state.user.user) {
       return redirect(`/connect?redirect=${route.path}`)
     }
@@ -138,5 +140,5 @@ export default {
     }
   },
   mounted() {}
-}
+})
 </script>

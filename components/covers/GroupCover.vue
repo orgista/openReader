@@ -52,10 +52,10 @@ export default {
       return this.width / 240
     },
     store() {
-      return this.$store || this.$nuxt.$store
+      return this.$store
     },
     router() {
-      return this.$router || this.$nuxt.$router
+      return this.$router
     }
   },
   methods: {
@@ -193,7 +193,7 @@ export default {
     }
   },
   mounted() {},
-  beforeDestroy() {
+  beforeUnmount() {
     if (this.coverWrapperEl) this.coverWrapperEl.remove()
     if (this.coverImageEls && this.coverImageEls.length) {
       this.coverImageEls.forEach((el) => el.remove())

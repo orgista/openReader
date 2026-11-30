@@ -12,8 +12,8 @@
       </div>
       <div v-else class="w-full mx-auto pb-2 overflow-y-auto overflow-x-hidden h-[calc(100%-85px)]">
         <p v-if="termSearched && !results.length && !processing" class="text-center text-xl">{{ $strings.MessageNoPodcastsFound }}</p>
-        <template v-for="podcast in results">
-          <div :key="podcast.id" class="p-2 border-b border-fg border-opacity-10" @click="selectPodcast(podcast)">
+        <template v-for="podcast in results" :key="podcast.id">
+          <div class="p-2 border-b border-fg border-opacity-10" @click="selectPodcast(podcast)">
             <div class="flex">
               <div class="w-8 min-w-8 py-1">
                 <div class="h-8 w-full bg-primary">
@@ -41,7 +41,7 @@
       </div>
 
       <div class="w-full py-2 overflow-y-auto overflow-x-hidden h-[calc(100%-69px)]">
-        <forms-new-podcast-form :podcast-data="selectedPodcast" :podcast-feed-data="selectedPodcastFeed" :processing.sync="processing" />
+        <forms-new-podcast-form :podcast-data="selectedPodcast" :podcast-feed-data="selectedPodcastFeed" v-model:processing="processing" />
       </div>
     </template>
 
@@ -142,7 +142,7 @@ export default {
   mounted() {
     this.$eventBus.$on('library-changed', this.libraryChanged)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$eventBus.$off('library-changed', this.libraryChanged)
   }
 }

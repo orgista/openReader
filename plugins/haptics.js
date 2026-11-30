@@ -1,57 +1,62 @@
-import Vue from "vue";
-import { Haptics, ImpactStyle, NotificationType } from "@capacitor/haptics"
+import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics'
+import { legacyContext, legacyInject, setGlobals } from '~/utils/nuxtCompat'
+
+const globals = {}
 
 const hapticsImpactHeavy = async () => {
   await Haptics.impact({ style: ImpactStyle.Heavy })
 }
-Vue.prototype.$hapticsImpactHeavy = hapticsImpactHeavy
+globals.$hapticsImpactHeavy = hapticsImpactHeavy
 
 const hapticsImpactMedium = async () => {
   await Haptics.impact({ style: ImpactStyle.Medium })
 }
-Vue.prototype.$hapticsImpactMedium = hapticsImpactMedium
+globals.$hapticsImpactMedium = hapticsImpactMedium
 
 const hapticsImpactLight = async () => {
   await Haptics.impact({ style: ImpactStyle.Light })
 }
-Vue.prototype.$hapticsImpactLight = hapticsImpactLight
+globals.$hapticsImpactLight = hapticsImpactLight
 
 const hapticsVibrate = async () => {
   await Haptics.vibrate()
 }
-Vue.prototype.$hapticsVibrate = hapticsVibrate
+globals.$hapticsVibrate = hapticsVibrate
 
 const hapticsNotificationSuccess = async () => {
   await Haptics.notification({ type: NotificationType.Success })
 }
-Vue.prototype.$hapticsNotificationSuccess = hapticsNotificationSuccess
+globals.$hapticsNotificationSuccess = hapticsNotificationSuccess
 
 const hapticsNotificationWarning = async () => {
   await Haptics.notification({ type: NotificationType.Warning })
 }
-Vue.prototype.$hapticsNotificationWarning = hapticsNotificationWarning
+globals.$hapticsNotificationWarning = hapticsNotificationWarning
 
 const hapticsNotificationError = async () => {
   await Haptics.notification({ type: NotificationType.Error })
 }
-Vue.prototype.$hapticsNotificationError = hapticsNotificationError
+globals.$hapticsNotificationError = hapticsNotificationError
 
 const hapticsSelectionStart = async () => {
   await Haptics.selectionStart()
 }
-Vue.prototype.$hapticsSelectionStart = hapticsSelectionStart
+globals.$hapticsSelectionStart = hapticsSelectionStart
 
 const hapticsSelectionChanged = async () => {
   await Haptics.selectionChanged()
 }
-Vue.prototype.$hapticsSelectionChanged = hapticsSelectionChanged
+globals.$hapticsSelectionChanged = hapticsSelectionChanged
 
 const hapticsSelectionEnd = async () => {
   await Haptics.selectionEnd()
 }
-Vue.prototype.$hapticsSelectionEnd = hapticsSelectionEnd
+globals.$hapticsSelectionEnd = hapticsSelectionEnd
 
-export default ({ store }, inject) => {
+export default defineNuxtPlugin((nuxtApp) => {
+  const { store } = legacyContext(nuxtApp)
+  const inject = legacyInject(nuxtApp)
+  setGlobals(nuxtApp, globals)
   inject('hapticsImpact', () => {
     const hapticFeedback = store.state.globals.hapticFeedback
     if (hapticFeedback === 'OFF') return
@@ -59,4 +64,4 @@ export default ({ store }, inject) => {
     if (hapticFeedback === 'MEDIUM') return hapticsImpactMedium()
     return hapticsImpactHeavy()
   })
-}
+})

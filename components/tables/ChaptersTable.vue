@@ -35,6 +35,7 @@
 
 <script>
 export default {
+  emits: ['playAtTimestamp'],
   props: {
     libraryItem: {
       type: Object,

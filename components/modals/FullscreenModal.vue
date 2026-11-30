@@ -8,8 +8,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     processing: Boolean,
     threeQuartersScreen: Boolean
   },
@@ -31,10 +32,10 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     }
   },
@@ -70,7 +71,7 @@ export default {
     this.content.style.transition = 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
     this.el.remove()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$eventBus.$off('close-modal', this.closeModalEvt)
   }
 }

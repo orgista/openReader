@@ -1,4 +1,4 @@
-const { BookCoverAspectRatio } = require('../plugins/constants')
+import { BookCoverAspectRatio } from '../plugins/constants'
 
 export const state = () => ({
   libraries: [],

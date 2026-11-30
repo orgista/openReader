@@ -1,36 +1,36 @@
 PODS:
   - Alamofire (5.10.2)
-  - Capacitor (7.2.0):
-    - CapacitorCordova
-  - CapacitorApp (7.0.1):
+  - Capacitor (9.0.0)
+  - CapacitorApp (9.0.2):
     - Capacitor
-  - CapacitorBrowser (7.0.1):
+  - CapacitorBrowser (9.0.2):
     - Capacitor
-  - CapacitorClipboard (7.0.1):
+  - CapacitorClipboard (9.0.2):
     - Capacitor
-  - CapacitorCommunityKeepAwake (7.0.0):
+  - CapacitorCommunityKeepAwake (8.0.1):
     - Capacitor
-  - CapacitorCommunityVolumeButtons (7.0.0):
+  - CapacitorCommunityVolumeButtons (8.0.1):
     - Capacitor
-  - CapacitorCordova (7.2.0)
-  - CapacitorDialog (7.0.1):
+  - CapacitorCordova (9.0.0):
+    - Capacitor (= 9.0.0)
+  - CapacitorDialog (9.0.2):
     - Capacitor
-  - CapacitorHaptics (7.0.1):
+  - CapacitorHaptics (9.0.0):
     - Capacitor
-  - CapacitorNetwork (7.0.1):
+  - CapacitorNetwork (9.0.2):
     - Capacitor
-  - CapacitorPreferences (7.0.1):
+  - CapacitorPreferences (9.0.2):
     - Capacitor
-  - CapacitorStatusBar (7.0.1):
+  - CapacitorStatusBar (9.0.2):
     - Capacitor
-  - CordovaPlugins (6.2.1):
+  - CordovaPlugins (9.0.0):
     - CapacitorCordova
   - Realm (10.54.6):
     - Realm/Headers (= 10.54.6)
   - Realm/Headers (10.54.6)
   - RealmSwift (10.54.6):
     - Realm (= 10.54.6)
-  - WebnativellcCapacitorFilesharer (7.0.4):
+  - WebnativellcCapacitorFilesharer (7.1.0):
     - Capacitor
 
 DEPENDENCIES:
@@ -89,23 +89,23 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   Alamofire: 7193b3b92c74a07f85569e1a6c4f4237291e7496
-  Capacitor: 03bc7cbdde6a629a8b910a9d7d78c3cc7ed09ea7
-  CapacitorApp: febecbb9582cb353aed037e18ec765141f880fe9
-  CapacitorBrowser: 6299776d496e968505464884d565992faa20444a
-  CapacitorClipboard: 70bfdb42b877b320a6e511ab94fa7a6a55d57ecb
-  CapacitorCommunityKeepAwake: ae762ce29b53147d28cfcaae5273cd1db0c38fc4
-  CapacitorCommunityVolumeButtons: 1b84f7abf29cd9476cef9e8979b2854a64d2eed5
-  CapacitorCordova: 5967b9ba03915ef1d585469d6e31f31dc49be96f
-  CapacitorDialog: 0e09f242f6c3f5e82e4dc76b20f2a056be57a579
-  CapacitorHaptics: 1f1e17041f435d8ead9ff2a34edd592c6aa6a8d6
-  CapacitorNetwork: 15cb4385f0913a8ceb5e9a4d7af1ec554bdb8de8
-  CapacitorPreferences: 6c98117d4d7508034a4af9db64d6b26fc75d7b94
-  CapacitorStatusBar: 6e7af040d8fc4dd655999819625cae9c2d74c36f
-  CordovaPlugins: 2ecbba09775516c41764dbf78ade612427311b7e
+  Capacitor: 88101181d0a7c34bde39482f1a2b4f1e322c2658
+  CapacitorApp: 7a7b06d9bb54e629b82bc00257dc4ff129c6763e
+  CapacitorBrowser: 1349ea902f98fc1ed9caef8da1504d33f2474eb0
+  CapacitorClipboard: 24c812e49695324305fa049bf0c8a43b02bdebae
+  CapacitorCommunityKeepAwake: d41922812644562e94a79acaf7f41e6d9413af8c
+  CapacitorCommunityVolumeButtons: 854b09878408df0739e81c05f6877679d5965092
+  CapacitorCordova: 786880824a3873682f3cec34d1ba7c9e33c0dec8
+  CapacitorDialog: 5c326a59aa4b8fa53388683c56e3095f70eba451
+  CapacitorHaptics: 180b7d3726681c916015a89d56ea460f03d4d6d5
+  CapacitorNetwork: b66377d2511588a5d881dee83b1fafb5a946c483
+  CapacitorPreferences: f24628d14d2b79cb5fedd83a6e62374a50cb8954
+  CapacitorStatusBar: d5438de431bd3b98883d4a465f28c44b801c83f4
+  CordovaPlugins: 79d458da5895d6951eaebafa30d29a53f5cf6ee4
   Realm: b1b3bc68162fa242132eb7eefbf91d7c40f36a85
   RealmSwift: 456cfd82a4f23dff8e3456980999331ab69bbf3e
-  WebnativellcCapacitorFilesharer: e3a5930240633db3335040251d66aac6762ff111
+  WebnativellcCapacitorFilesharer: cb81b822c25f152358f0ce05289945b8964386d0
 
-PODFILE CHECKSUM: 498821c0cfa2508609567fa95d7244c01cbef538
+PODFILE CHECKSUM: 8d8e7eb39d54c7f3c5d2e9ee97259b8dafdd4c81
 
-COCOAPODS: 1.16.2
+COCOAPODS: 1.17.0

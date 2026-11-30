@@ -1,6 +1,6 @@
 <template>
   <div class="w-full layout-wrapper bg-bg">
-    <Nuxt />
+    <slot />
   </div>
 </template>
 

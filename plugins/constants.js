@@ -1,3 +1,4 @@
+import { legacyContext, legacyInject } from '~/utils/nuxtCompat'
 const DownloadStatus = {
   PENDING: 0,
   READY: 1,
@@ -44,12 +45,11 @@ const Constants = {
   PlayerState
 }
 
-export {
-  PlayMethod,
-  PlayerState,
-  BookCoverAspectRatio
-}
+export { PlayMethod, PlayerState, BookCoverAspectRatio }
 
-export default ({ app }, inject) => {
+export default defineNuxtPlugin((nuxtApp) => {
+  const { app } = legacyContext(nuxtApp)
+  const inject = legacyInject(nuxtApp)
+
   inject('constants', Constants)
-}
+})

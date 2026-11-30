@@ -8,8 +8,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue'],
   props: {
-    value: [String, Number],
+    modelValue: [String, Number],
     min: Number,
     max: Number,
     step: Number,
@@ -24,10 +25,10 @@ export default {
   computed: {
     input: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     }
   },

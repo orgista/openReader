@@ -1,4 +1,4 @@
-import Vue from 'vue'
+import { h, render } from 'vue'
 import LazyBookCard from '@/components/cards/LazyBookCard'
 import LazyListBookCard from '@/components/cards/LazyListBookCard'
 import LazySeriesCard from '@/components/cards/LazySeriesCard'
@@ -15,11 +15,11 @@ export default {
   },
   methods: {
     getComponentClass() {
-      if (this.entityName === 'series') return Vue.extend(LazySeriesCard)
-      if (this.entityName === 'collections') return Vue.extend(LazyCollectionCard)
-      if (this.entityName === 'playlists') return Vue.extend(LazyPlaylistCard)
-      if (this.showBookshelfListView) return Vue.extend(LazyListBookCard)
-      return Vue.extend(LazyBookCard)
+      if (this.entityName === 'series') return LazySeriesCard
+      if (this.entityName === 'collections') return LazyCollectionCard
+      if (this.entityName === 'playlists') return LazyPlaylistCard
+      if (this.showBookshelfListView) return LazyListBookCard
+      return LazyBookCard
     },
     async mountEntityCard(index) {
       var shelf = Math.floor(index / this.entitiesPerShelf)
@@ -57,20 +57,14 @@ export default {
         props.sortingIgnorePrefix = !!this.sortingIgnorePrefix
       }
 
-      // var _this = this
-      var instance = new ComponentClass({
-        propsData: props,
-        created() {
-          // this.$on('edit', (entity) => {
-          //   if (_this.editEntity) _this.editEntity(entity)
-          // })
-          // this.$on('select', (entity) => {
-          //   if (_this.selectEntity) _this.selectEntity(entity)
-          // })
-        }
-      })
+      // Mount the card outside the component tree, sharing this app's plugins, store and router
+      const container = document.createElement('div')
+      const vnode = h(ComponentClass, props)
+      vnode.appContext = this.$.appContext
+      render(vnode, container)
+      const instance = vnode.component.proxy
+      instance._unmountCard = () => render(null, container)
       this.entityComponentRefs[index] = instance
-      instance.$mount()
       instance.$el.style.transform = `translate3d(${shelfOffsetX}px, ${shelfOffsetY}px, 0px)`
 
       instance.$el.classList.add('absolute', 'top-0', 'left-0')
@@ -81,12 +75,12 @@ export default {
         instance.setEntity(entity)
 
         if (this.isBookEntity && !entity.isLocal) {
-          var localLibraryItem = this.localLibraryItems.find(lli => lli.libraryItemId == entity.id)
+          var localLibraryItem = this.localLibraryItems.find((lli) => lli.libraryItemId == entity.id)
           if (localLibraryItem) {
             instance.setLocalLibraryItem(localLibraryItem)
           }
         }
       }
-    },
+    }
   }
 }

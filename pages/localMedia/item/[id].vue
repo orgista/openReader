@@ -22,29 +22,27 @@
             <p class="text-xs text-fg-muted px-2">{{ $strings.LabelTotalSize }}: {{ $bytesPretty(totalAudioSize) }}</p>
           </div>
 
-          <draggable v-model="audioTracksCopy" v-bind="dragOptions" handle=".drag-handle" draggable=".item" tag="div" @start="drag = true" @end="drag = false" @update="draggableUpdate" :disabled="isIos">
-            <transition-group type="transition" :name="!drag ? 'dragtrack' : null">
-              <template v-for="track in audioTracksCopy">
-                <div :key="track.localFileId" class="flex items-center my-1 item">
-                  <div v-if="!isIos" class="w-8 h-12 flex items-center justify-center" style="min-width: 32px">
-                    <span class="material-symbols drag-handle text-lg text-fg-muted">menu</span>
-                  </div>
-                  <div class="w-8 h-12 flex items-center justify-center" style="min-width: 32px">
-                    <p class="font-mono font-bold text-xl">{{ track.index }}</p>
-                  </div>
-                  <div class="flex-grow px-2">
-                    <p class="text-xs">{{ track.title }}</p>
-                  </div>
-                  <div class="w-20 text-center text-fg-muted" style="min-width: 80px">
-                    <p class="text-xs">{{ track.mimeType }}</p>
-                    <p class="text-sm">{{ $elapsedPretty(track.duration) }}</p>
-                  </div>
-                  <div v-if="!isIos" class="w-12 h-12 flex items-center justify-center" style="min-width: 48px">
-                    <span class="material-symbols text-2xl" @click="showTrackDialog(track)">more_vert</span>
-                  </div>
+          <draggable v-model="audioTracksCopy" v-bind="dragOptions" item-key="localFileId" handle=".drag-handle" draggable=".item" tag="transition-group" :component-data="{ type: 'transition', name: !drag ? 'dragtrack' : null }" @start="drag = true" @end="drag = false" @update="draggableUpdate" :disabled="isIos">
+            <template #item="{ element: track }">
+              <div class="flex items-center my-1 item">
+                <div v-if="!isIos" class="w-8 h-12 flex items-center justify-center" style="min-width: 32px">
+                  <span class="material-symbols drag-handle text-lg text-fg-muted">menu</span>
                 </div>
-              </template>
-            </transition-group>
+                <div class="w-8 h-12 flex items-center justify-center" style="min-width: 32px">
+                  <p class="font-mono font-bold text-xl">{{ track.index }}</p>
+                </div>
+                <div class="flex-grow px-2">
+                  <p class="text-xs">{{ track.title }}</p>
+                </div>
+                <div class="w-20 text-center text-fg-muted" style="min-width: 80px">
+                  <p class="text-xs">{{ track.mimeType }}</p>
+                  <p class="text-sm">{{ $elapsedPretty(track.duration) }}</p>
+                </div>
+                <div v-if="!isIos" class="w-12 h-12 flex items-center justify-center" style="min-width: 48px">
+                  <span class="material-symbols text-2xl" @click="showTrackDialog(track)">more_vert</span>
+                </div>
+              </div>
+            </template>
           </draggable>
         </div>
 
@@ -53,8 +51,8 @@
             <p class="text-base">Episodes ({{ episodes.length }})</p>
             <p class="text-xs text-fg-muted px-2">{{ $strings.LabelTotalSize }}: {{ $bytesPretty(totalEpisodesSize) }}</p>
           </div>
-          <template v-for="episode in episodes">
-            <div :key="episode.id" class="flex items-center my-1">
+          <template v-for="episode in episodes" :key="episode.id">
+            <div class="flex items-center my-1">
               <div class="w-10 h-12 flex items-center justify-center" style="min-width: 48px">
                 <p class="font-mono font-bold text-xl">{{ episode.index }}</p>
               </div>
@@ -94,8 +92,8 @@
             <p class="text-lg">Other Files</p>
             <p class="text-xs text-fg-muted px-2">{{ $strings.LabelTotalSize }}: {{ $bytesPretty(totalOtherFilesSize) }}</p>
           </div>
-          <template v-for="file in otherFiles">
-            <div :key="file.id" class="flex items-center my-1">
+          <template v-for="file in otherFiles" :key="file.id">
+            <div class="flex items-center my-1">
               <div class="w-12 h-12 flex items-center justify-center">
                 <img v-if="(file.mimeType || '').startsWith('image')" :src="getCapImageSrc(file.contentUrl)" class="w-full h-full object-contain" />
                 <span v-else class="material-symbols">music_note</span>
@@ -128,17 +126,19 @@
 </template>
 
 <script>
+import { legacyPageContext } from '~/utils/nuxtCompat'
 import draggable from 'vuedraggable'
 
 import { Capacitor } from '@capacitor/core'
 import { Dialog } from '@capacitor/dialog'
 import { AbsFileSystem } from '@/plugins/capacitor'
 
-export default {
+export default defineNuxtComponent({
   components: {
     draggable
   },
-  asyncData({ params }) {
+  asyncData(nuxtApp) {
+    const { params } = legacyPageContext(nuxtApp)
     return {
       localLibraryItemId: params.id
     }
@@ -441,7 +441,7 @@ export default {
   mounted() {
     this.init()
   }
-}
+})
 </script>
 
 <style scoped>

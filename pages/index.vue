@@ -3,8 +3,10 @@
 </template>
 
 <script>
-export default {
-  asyncData({ redirect }) {
+import { legacyPageContext } from '~/utils/nuxtCompat'
+export default defineNuxtComponent({
+  asyncData(nuxtApp) {
+    const { redirect } = legacyPageContext(nuxtApp)
     return redirect('/bookshelf')
   },
   data() {
@@ -12,5 +14,5 @@ export default {
   },
   computed: {},
   methods: {}
-}
+})
 </script>

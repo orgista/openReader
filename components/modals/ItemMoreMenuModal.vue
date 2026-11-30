@@ -11,8 +11,9 @@ import { Dialog } from '@capacitor/dialog'
 import { AbsFileSystem } from '@/plugins/capacitor'
 
 export default {
+  emits: ['update:modelValue', 'update:processing'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     processing: Boolean,
     libraryItem: {
       type: Object,
@@ -41,10 +42,10 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     userIsAdminOrUp() {
@@ -423,7 +424,7 @@ export default {
           } else {
             // Update local library item and local episode
             this.libraryItem.localLibraryItem = res
-            this.$delete(this.episode, 'localEpisode')
+            delete this.episode['localEpisode']
           }
         } else this.$toast.error('Failed to delete')
       }
@@ -447,7 +448,7 @@ export default {
             }
           } else {
             // Remove localLibraryItem
-            this.$delete(this.libraryItem, 'localLibraryItem')
+            delete this.libraryItem['localLibraryItem']
           }
         } else this.$toast.error('Failed to delete')
       }

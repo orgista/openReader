@@ -106,7 +106,7 @@ export default {
     })
     this.onCastAvailableUpdateListener = await AbsAudioPlayer.addListener('onCastAvailableUpdate', this.onCastAvailableUpdate)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.onCastAvailableUpdateListener?.remove()
   }
 }

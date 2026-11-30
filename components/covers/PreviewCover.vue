@@ -65,7 +65,7 @@ export default {
       return `${this.naturalWidth}x${this.naturalHeight}px`
     },
     placeholderUrl() {
-      const config = this.$config || this.$nuxt.$config
+      const config = this.$config || this.$config
       return `${config.routerBasePath}/book_placeholder.jpg`
     }
   },

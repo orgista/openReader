@@ -53,13 +53,15 @@
 </template>
 
 <script>
+import { legacyPageContext } from '~/utils/nuxtCompat'
 import { Capacitor } from '@capacitor/core'
 import { Dialog } from '@capacitor/dialog'
 import { AbsFileSystem, AbsDownloader } from '@/plugins/capacitor'
 import cellularPermissionHelpers from '@/mixins/cellularPermissionHelpers'
 
-export default {
-  async asyncData({ store, params, redirect, app }) {
+export default defineNuxtComponent({
+  async asyncData(nuxtApp) {
+    const { store, params, redirect, app } = legacyPageContext(nuxtApp)
     const libraryItemId = params.id
     const episodeId = params.episode
 
@@ -362,7 +364,7 @@ export default {
           } else {
             // Update local library item and local episode
             this.libraryItem.localLibraryItem = res
-            this.$delete(this.episode, 'localEpisode')
+            delete this.episode['localEpisode']
           }
         } else this.$toast.error('Failed to delete')
       }
@@ -599,11 +601,11 @@ export default {
     newLocalLibraryItem(item) {
       if (item.libraryItemId == this.libraryItemId) {
         console.log('New local library item', item.id)
-        this.$set(this.libraryItem, 'localLibraryItem', item)
+        this.libraryItem['localLibraryItem'] = item
 
         const episode = item.media.episodes.find((ep) => ep.serverEpisodeId === this.episode.id)
         if (episode) {
-          this.$set(this.episode, 'localEpisode', episode)
+          this.episode['localEpisode'] = episode
         }
       }
     }
@@ -612,11 +614,11 @@ export default {
     this.$eventBus.$on('new-local-library-item', this.newLocalLibraryItem)
     this.bindTimeMarkerEvents()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$eventBus.$off('new-local-library-item', this.newLocalLibraryItem)
     document.querySelectorAll('.time-marker').forEach((marker) => {
       marker.removeEventListener('click', this.clickPlaybackTime)
     })
   }
-}
+})
 </script>

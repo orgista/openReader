@@ -8,10 +8,7 @@
 
     <div
       class="w-full h-full overflow-hidden absolute top-0 left-0 flex items-center justify-center"
-      @click="
-        show = false
-        manualTimerModal = false
-      "
+      @click="show = false; manualTimerModal = false"
     >
       <div class="w-full overflow-x-hidden overflow-y-auto bg-primary rounded-lg border border-white border-opacity-20" style="max-height: 75%" @click.stop>
         <div v-if="manualTimerModal" class="p-4">
@@ -26,8 +23,8 @@
           <ui-btn @click="clickedOption(manualTimeoutMin)" class="w-full">{{ $strings.ButtonSetTimer }}</ui-btn>
         </div>
         <ul v-else class="h-full w-full" role="listbox" aria-labelledby="listbox-label">
-          <template v-for="timeout in timeouts">
-            <li :key="timeout" class="text-fg select-none relative py-4" role="option" @click="clickedOption(timeout)">
+          <template v-for="timeout in timeouts" :key="timeout">
+            <li class="text-fg select-none relative py-4" role="option" @click="clickedOption(timeout)">
               <div class="flex items-center justify-center">
                 <span class="font-normal block truncate text-lg">{{ timeout }} min</span>
               </div>
@@ -51,8 +48,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue', 'change'],
   props: {
-    value: Boolean
+    modelValue: Boolean
   },
   data() {
     return {
@@ -63,10 +61,10 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     timeouts() {

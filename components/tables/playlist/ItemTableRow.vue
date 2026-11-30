@@ -33,6 +33,7 @@
 
 <script>
 export default {
+  emits: ['showMore'],
   props: {
     playlistId: String,
     item: {
