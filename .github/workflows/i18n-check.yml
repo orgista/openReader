@@ -9,6 +9,8 @@ on:
 jobs:
   update_translations:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
     # Check out the repository
     - name: Checkout repository
