@@ -149,7 +149,8 @@ public class AbsDownloader: CAPPlugin, CAPBridgedPlugin, URLSessionDownloadDeleg
     // Called when downloads are complete on the background thread
     public func urlSessionDidFinishEvents(forBackgroundURLSession session: URLSession) {
         DispatchQueue.main.async {
-            guard let appDelegate = UIApplication.shared.delegate as? AppDelegate,
+            // With the SwiftUI App entry point, UIApplication.shared.delegate is SwiftUI's adaptor, not AppDelegate
+            guard let appDelegate = AppDelegate.shared,
                 let backgroundCompletionHandler =
                 appDelegate.backgroundCompletionHandler else {
                     return
