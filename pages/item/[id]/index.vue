@@ -88,9 +88,9 @@
           <div v-if="podcastAuthor || bookAuthors?.length" class="text-fg-muted uppercase text-sm">{{ $strings.LabelAuthor }}</div>
           <div v-if="podcastAuthor" class="text-sm">{{ podcastAuthor }}</div>
           <div v-else-if="bookAuthors?.length" class="text-sm">
-            <template v-for="(author, index) in bookAuthors">
-              <nuxt-link :key="author.id" :to="`/bookshelf/library?filter=authors.${$encode(author.id)}`" class="underline whitespace-nowrap">{{ author.name }}</nuxt-link
-              ><span :key="`${author.id}-comma`" v-if="index < bookAuthors.length - 1">, </span>
+            <template v-for="(author, index) in bookAuthors" :key="author.id">
+              <nuxt-link :to="`/bookshelf/library?filter=authors.${$encode(author.id)}`" class="underline whitespace-nowrap">{{ author.name }}</nuxt-link
+              ><span v-if="index < bookAuthors.length - 1">, </span>
             </template>
           </div>
 
@@ -99,9 +99,9 @@
 
           <div v-if="series?.length" class="text-fg-muted uppercase text-sm">{{ $strings.LabelSeries }}</div>
           <div v-if="series?.length" class="text-sm">
-            <template v-for="(series, index) in seriesList">
-              <nuxt-link :key="series.id" :to="`/bookshelf/series/${series.id}`" class="underline whitespace-nowrap">{{ series.text }}</nuxt-link
-              ><span :key="`${series.id}-comma`" v-if="index < seriesList.length - 1">, </span>
+            <template v-for="(series, index) in seriesList" :key="series.id">
+              <nuxt-link :to="`/bookshelf/series/${series.id}`" class="underline whitespace-nowrap">{{ series.text }}</nuxt-link
+              ><span v-if="index < seriesList.length - 1">, </span>
             </template>
           </div>
 
@@ -110,25 +110,25 @@
 
           <div v-if="narrators?.length" class="text-fg-muted uppercase text-sm">{{ $strings.LabelNarrators }}</div>
           <div v-if="narrators?.length" class="text-sm">
-            <template v-for="(narrator, index) in narrators">
-              <nuxt-link :key="narrator" :to="`/bookshelf/library?filter=narrators.${$encode(narrator)}`" class="underline whitespace-nowrap">{{ narrator }}</nuxt-link
-              ><span :key="index" v-if="index < narrators.length - 1">, </span>
+            <template v-for="(narrator, index) in narrators" :key="narrator">
+              <nuxt-link :to="`/bookshelf/library?filter=narrators.${$encode(narrator)}`" class="underline whitespace-nowrap">{{ narrator }}</nuxt-link
+              ><span v-if="index < narrators.length - 1">, </span>
             </template>
           </div>
 
           <div v-if="genres.length" class="text-fg-muted uppercase text-sm">{{ $strings.LabelGenres }}</div>
           <div v-if="genres.length" class="text-sm">
-            <template v-for="(genre, index) in genres">
-              <nuxt-link :key="genre" :to="`/bookshelf/library?filter=genres.${$encode(genre)}`" class="underline whitespace-nowrap">{{ genre }}</nuxt-link
-              ><span :key="index" v-if="index < genres.length - 1">, </span>
+            <template v-for="(genre, index) in genres" :key="genre">
+              <nuxt-link :to="`/bookshelf/library?filter=genres.${$encode(genre)}`" class="underline whitespace-nowrap">{{ genre }}</nuxt-link
+              ><span v-if="index < genres.length - 1">, </span>
             </template>
           </div>
 
           <div v-if="tags.length" class="text-fg-muted uppercase text-sm">{{ $strings.LabelTags }}</div>
           <div v-if="tags.length" class="text-sm">
-            <template v-for="(tag, index) in tags">
-              <nuxt-link :key="tag" :to="`/bookshelf/library?filter=tags.${$encode(tag)}`" class="underline whitespace-nowrap">{{ tag }}</nuxt-link
-              ><span :key="index" v-if="index < tags.length - 1">, </span>
+            <template v-for="(tag, index) in tags" :key="tag">
+              <nuxt-link :to="`/bookshelf/library?filter=tags.${$encode(tag)}`" class="underline whitespace-nowrap">{{ tag }}</nuxt-link
+              ><span v-if="index < tags.length - 1">, </span>
             </template>
           </div>
 
@@ -157,7 +157,7 @@
     </div>
 
     <!-- modals -->
-    <modals-item-more-menu-modal v-model="showMoreMenu" :library-item="libraryItem" :rss-feed="rssFeed" :processing.sync="processing" />
+    <modals-item-more-menu-modal v-model="showMoreMenu" :library-item="libraryItem" :rss-feed="rssFeed" v-model:processing="processing" />
 
     <modals-select-local-folder-modal v-model="showSelectLocalFolder" :media-type="mediaType" @select="selectedLocalFolder" />
 
@@ -170,13 +170,15 @@
 </template>
 
 <script>
+import { legacyPageContext } from '~/utils/nuxtCompat'
 import { Dialog } from '@capacitor/dialog'
 import { AbsFileSystem, AbsDownloader } from '@/plugins/capacitor'
 import { getAverageColorFromCoverUrl } from '@/utils/coverAverageColor'
 import cellularPermissionHelpers from '@/mixins/cellularPermissionHelpers'
 
-export default {
-  async asyncData({ store, params, redirect, app, query }) {
+export default defineNuxtComponent({
+  async asyncData(nuxtApp) {
+    const { store, params, redirect, app, query } = legacyPageContext(nuxtApp)
     const libraryItemId = params.id
     let libraryItem = null
 
@@ -695,7 +697,7 @@ export default {
     newLocalLibraryItem(item) {
       if (item.libraryItemId == this.libraryItemId) {
         console.log('New local library item', item.id)
-        this.$set(this.libraryItem, 'localLibraryItem', item)
+        this.libraryItem['localLibraryItem'] = item
       }
     },
     libraryChanged(libraryId) {
@@ -785,7 +787,7 @@ export default {
     }
     this.init()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     window.removeEventListener('resize', this.windowResized)
     this.$eventBus.$off('library-changed', this.libraryChanged)
     this.$eventBus.$off('new-local-library-item', this.newLocalLibraryItem)
@@ -798,7 +800,7 @@ export default {
       this.$store.commit('setLastItemScrollData', { scrollTop: window['item-page'].scrollTop || 0, id: this.libraryItemId })
     }
   }
-}
+})
 </script>
 
 <style>

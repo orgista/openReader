@@ -29,6 +29,7 @@
   </div>
 </template>
 <script>
+import { Buffer } from 'buffer'
 import { AbsLogger } from '@/plugins/capacitor'
 import { FileSharer } from '@webnativellc/capacitor-filesharer'
 
@@ -117,7 +118,7 @@ export default {
       const base64Data = Buffer.from(this.getLogsString()).toString('base64')
 
       FileSharer.share({
-        filename: `abs_logs_${this.$platform}_${this.$config.version}.txt`,
+        filename: `abs_logs_${this.$platform}_${this.$config.public.version}.txt`,
         contentType: 'text/plain',
         base64Data
       }).catch((error) => {
@@ -167,7 +168,7 @@ export default {
     })
     this.loadLogs()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     AbsLogger.removeAllListeners()
   }
 }

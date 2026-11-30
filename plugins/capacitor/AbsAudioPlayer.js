@@ -1,7 +1,7 @@
 import { registerPlugin, WebPlugin } from '@capacitor/core'
 import { AbsLogger } from '@/plugins/capacitor'
 import { nanoid } from 'nanoid'
-const { PlayerState } = require('../constants')
+import { PlayerState } from '../constants'
 
 var $axios = null
 var vuexStore = null
@@ -287,7 +287,7 @@ const AbsAudioPlayer = registerPlugin('AbsAudioPlayer', {
 
 export { AbsAudioPlayer }
 
-export default ({ app, store }, inject) => {
-  $axios = app.$axios
+export function setAbsAudioPlayerContext(axios, store) {
+  $axios = axios
   vuexStore = store
 }

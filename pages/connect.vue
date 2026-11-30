@@ -26,9 +26,12 @@
   </div>
 </template>
 
+<script setup>
+definePageMeta({ layout: 'blank' })
+</script>
+
 <script>
 export default {
-  layout: 'blank',
   data() {
     return {
       deviceData: null

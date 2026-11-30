@@ -10,8 +10,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     label: String,
     small: Boolean,
     checkboxBg: {
@@ -38,10 +39,10 @@ export default {
   computed: {
     selected: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', !!val)
+        this.$emit('update:modelValue', !!val)
       }
     },
     wrapperClass() {

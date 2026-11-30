@@ -12,6 +12,7 @@
 
 <script>
 export default {
+  emits: ['more', 'read'],
   props: {
     libraryItemId: String,
     showFullPath: Boolean,

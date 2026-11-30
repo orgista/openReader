@@ -1,8 +1,8 @@
 <template>
   <div class="w-full h-full p-4">
-    <ui-text-input-with-label :value="serverAddress" :label="$strings.LabelHost" disabled class="my-2" />
+    <ui-text-input-with-label :model-value="serverAddress" :label="$strings.LabelHost" disabled class="my-2" />
 
-    <ui-text-input-with-label :value="username" :label="$strings.LabelUsername" disabled class="my-2" />
+    <ui-text-input-with-label :model-value="username" :label="$strings.LabelUsername" disabled class="my-2" />
 
     <div v-if="serverVersion" class="text-sm text-fg">
       <p>Server version: v{{ serverVersion }}</p>
@@ -24,8 +24,10 @@
 </template>
 
 <script>
-export default {
-  asyncData({ redirect, store }) {
+import { legacyPageContext } from '~/utils/nuxtCompat'
+export default defineNuxtComponent({
+  asyncData(nuxtApp) {
+    const { redirect, store } = legacyPageContext(nuxtApp)
     if (!store.state.socketConnected) {
       return redirect('/connect')
     }
@@ -61,5 +63,5 @@ export default {
     }
   },
   mounted() {}
-}
+})
 </script>

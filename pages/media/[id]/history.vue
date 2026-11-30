@@ -26,10 +26,12 @@
 </template>
 
 <script>
+import { legacyPageContext } from '~/utils/nuxtCompat'
 import { AbsAudioPlayer } from '@/plugins/capacitor'
 
-export default {
-  async asyncData({ params, store, redirect, app, query }) {
+export default defineNuxtComponent({
+  async asyncData(nuxtApp) {
+    const { params, store, redirect, app, query } = legacyPageContext(nuxtApp)
     const mediaItemHistory = await app.$db.getMediaItemHistory(params.id)
 
     return {
@@ -199,8 +201,8 @@ export default {
   async mounted() {
     this.onMediaItemHistoryUpdatedListener = await AbsAudioPlayer.addListener('onMediaItemHistoryUpdated', this.onMediaItemHistoryUpdated)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.onMediaItemHistoryUpdatedListener?.remove()
   }
-}
+})
 </script>

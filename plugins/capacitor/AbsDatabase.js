@@ -1,3 +1,4 @@
+import { Buffer } from 'buffer'
 import { registerPlugin, Capacitor, WebPlugin } from '@capacitor/core'
 
 /**

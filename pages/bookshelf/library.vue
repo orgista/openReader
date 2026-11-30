@@ -3,12 +3,15 @@
 </template>
 
 <script>
-export default {
-  async asyncData({ store, params, query }) {
+import { legacyPageContext } from '~/utils/nuxtCompat'
+export default defineNuxtComponent({
+  async asyncData(nuxtApp) {
+    const { store, params, query } = legacyPageContext(nuxtApp)
     // Set filter by
     if (query.filter) {
       await store.dispatch('user/updateUserSettings', { mobileFilterBy: query.filter })
     }
+    return {}
   }
-}
+})
 </script>

@@ -87,7 +87,7 @@
 
     <p v-if="!serverConnectionConfigs.length" class="mt-2 text-center text-error" v-html="$strings.MessageAudiobookshelfServerRequired" />
 
-    <modals-custom-headers-modal v-model="showAddCustomHeaders" :custom-headers.sync="serverConfig.customHeaders" />
+    <modals-custom-headers-modal v-model="showAddCustomHeaders" v-model:customHeaders="serverConfig.customHeaders" />
   </div>
 </template>
 
@@ -973,7 +973,7 @@ export default {
     this.$eventBus.$on('url-open', this.appUrlOpen)
     this.init()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$eventBus.$off('url-open', this.appUrlOpen)
   }
 }

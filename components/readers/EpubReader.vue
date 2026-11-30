@@ -12,8 +12,24 @@
 
 <script>
 import ePub from 'epubjs'
+import ContinuousViewManager from 'epubjs/src/managers/continuous/index.js'
+import Snap from 'epubjs/src/managers/helpers/snap.js'
+
+// epub.js tears its views down on window 'unload', which current browsers block (and log as an error).
+// Same teardown on 'pagehide' instead.
+ContinuousViewManager.prototype.addEventListeners = function () {
+  window.addEventListener('pagehide', () => {
+    this.ignore = true
+    this.destroy()
+  })
+  this.addScrollListeners()
+  if (this.isPaginated && this.settings.snap) {
+    this.snapper = new Snap(this, this.settings.snap && typeof this.settings.snap === 'object' && this.settings.snap)
+  }
+}
 
 export default {
+  emits: ['touchstart', 'touchend'],
   props: {
     url: String,
     libraryItem: {
@@ -431,7 +447,7 @@ export default {
     }
     window.addEventListener('resize', this.screenOrientationChange)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.book?.destroy()
 
     if (screen.orientation) {

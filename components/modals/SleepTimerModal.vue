@@ -20,8 +20,8 @@
           <ui-btn @click="clickedOption(manualTimeoutMin)" class="w-full">{{ $strings.ButtonSetTimer }}</ui-btn>
         </div>
         <ul v-else-if="!sleepTimerRunning" class="h-full w-full" role="listbox" aria-labelledby="listbox-label">
-          <template v-for="timeout in timeouts">
-            <li :key="timeout" class="text-fg select-none relative py-4" role="option" @click="clickedOption(timeout)">
+          <template v-for="timeout in timeouts" :key="timeout">
+            <li class="text-fg select-none relative py-4" role="option" @click="clickedOption(timeout)">
               <div class="flex items-center justify-center">
                 <span class="font-normal block truncate text-lg">{{ timeout }} min</span>
               </div>
@@ -56,8 +56,9 @@
 import { Dialog } from '@capacitor/dialog'
 
 export default {
+  emits: ['update:modelValue', 'change', 'cancel', 'increase', 'decrease'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     currentTime: Number,
     sleepTimerRunning: Boolean,
     currentEndOfChapterTime: Number,
@@ -72,13 +73,13 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
         if (!val) {
           this.manualTimerModal = false
         }
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     timeouts() {

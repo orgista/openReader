@@ -8,8 +8,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     onColor: {
       type: String,
       default: 'success'
@@ -23,10 +24,10 @@ export default {
   computed: {
     toggleValue: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     className() {

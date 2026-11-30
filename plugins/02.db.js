@@ -1,4 +1,5 @@
 import { AbsDatabase } from './capacitor/AbsDatabase'
+import { legacyContext, legacyInject } from '~/utils/nuxtCompat'
 
 class DbService {
   constructor() {}
@@ -123,7 +124,10 @@ class DbService {
   }
 }
 
-export default ({ app, store }, inject) => {
+export default defineNuxtPlugin((nuxtApp) => {
+  const { app, store } = legacyContext(nuxtApp)
+  const inject = legacyInject(nuxtApp)
+
   inject('db', new DbService())
 
   // Listen for token refresh events from native app
@@ -140,4 +144,4 @@ export default ({ app, store }, inject) => {
       window.location.href = '/connect?error=refreshTokenFailed&serverConnectionConfigId=' + data.serverConnectionConfigId || ''
     }
   })
-}
+})

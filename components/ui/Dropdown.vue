@@ -12,8 +12,8 @@
 
     <transition name="menu">
       <ul v-show="showMenu" class="absolute z-10 -mt-px w-full bg-primary border border-border shadow-lg max-h-56 rounded-b-md py-1 ring-1 ring-bg ring-opacity-5 overflow-auto focus:outline-none text-sm" role="listbox">
-        <template v-for="item in items">
-          <li :key="item.value" class="text-fg select-none relative py-2 cursor-pointer hover:bg-black-400" role="option" @click="clickedOption(item.value)">
+        <template v-for="item in items" :key="item.value">
+          <li class="text-fg select-none relative py-2 cursor-pointer hover:bg-black-400" role="option" @click="clickedOption(item.value)">
             <div class="flex items-center">
               <span class="font-normal ml-3 block truncate font-sans text-sm">{{ item.text }}</span>
             </div>
@@ -26,8 +26,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue'],
   props: {
-    value: [String, Number],
+    modelValue: [String, Number],
     label: {
       type: String,
       default: ''
@@ -48,10 +49,10 @@ export default {
   computed: {
     selected: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     selectedItem() {

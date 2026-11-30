@@ -4,8 +4,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue', 'change'],
   props: {
-    value: [String, Number],
+    modelValue: [String, Number],
     placeholder: String,
     readonly: Boolean,
     rows: {
@@ -21,10 +22,10 @@ export default {
   computed: {
     inputValue: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     }
   },

@@ -37,6 +37,7 @@
 import { Capacitor } from '@capacitor/core'
 
 export default {
+  emits: ['imageLoaded'],
   props: {
     libraryItem: {
       type: Object,
@@ -116,7 +117,7 @@ export default {
       }
       if (this.downloadCover) return this.downloadCover
       if (!this.libraryItem) return null
-      var store = this.$store || this.$nuxt.$store
+      var store = this.$store
       return store.getters['globals/getLibraryItemCoverSrc'](this.libraryItem, this.placeholderUrl, this.raw)
     },
     cover() {

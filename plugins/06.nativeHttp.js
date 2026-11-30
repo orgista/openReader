@@ -1,6 +1,10 @@
 import { CapacitorHttp } from '@capacitor/core'
+import { legacyContext, legacyInject } from '~/utils/nuxtCompat'
 
-export default function ({ store, $db, $socket }, inject) {
+export default defineNuxtPlugin((nuxtApp) => {
+  const { store, $db, $socket } = legacyContext(nuxtApp)
+  const inject = legacyInject(nuxtApp)
+
   const nativeHttp = {
     async request(method, _url, data, options = {}) {
       // When authorizing before a config is set, server config gets passed in as an option
@@ -244,4 +248,4 @@ export default function ({ store, $db, $socket }, inject) {
     }
   }
   inject('nativeHttp', nativeHttp)
-}
+})

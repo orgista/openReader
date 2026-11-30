@@ -11,6 +11,7 @@
 import { FileSharer } from '@webnativellc/capacitor-filesharer'
 
 export default {
+  emits: ['update:processing'],
   props: {
     processing: Boolean,
     year: Number

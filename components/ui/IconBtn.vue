@@ -11,6 +11,7 @@
 
 <script>
 export default {
+  emits: ['click'],
   props: {
     icon: String,
     type: {

@@ -1,5 +1,5 @@
 <template>
-  <modals-modal v-model="show" @input="modalInput" :width="200" height="100%">
+  <modals-modal v-model="show" @update:model-value="modalInput" :width="200" height="100%">
     <template #outer>
       <div class="absolute top-8 left-4 z-40">
         <p class="text-white text-2xl truncate">{{ $strings.LabelPlaybackSpeed }}</p>
@@ -9,8 +9,8 @@
     <div class="w-full h-full overflow-hidden absolute top-0 left-0 flex items-center justify-center">
       <div class="w-full overflow-x-hidden overflow-y-auto bg-primary rounded-lg border border-border" style="max-height: 75%" @click.stop>
         <ul class="w-full" role="listbox" aria-labelledby="listbox-label">
-          <template v-for="rate in rates">
-            <li :key="rate" class="text-fg select-none relative py-4" :class="rate === selected ? 'bg-bg-hover/50' : ''" role="option" @click="clickedOption(rate)">
+          <template v-for="rate in rates" :key="rate">
+            <li class="text-fg select-none relative py-4" :class="rate === selected ? 'bg-bg-hover/50' : ''" role="option" @click="clickedOption(rate)">
               <div class="flex items-center justify-center">
                 <span class="font-normal block truncate text-lg">{{ rate }}x</span>
               </div>
@@ -35,8 +35,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue', 'update:playbackRate', 'change'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     playbackRate: Number
   },
   data() {
@@ -56,10 +57,10 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     selected: {

@@ -3,12 +3,14 @@
 </template>
 
 <script>
+import { legacyPageContext } from '~/utils/nuxtCompat'
 import { Dialog } from '@capacitor/dialog'
 import { AbsDownloader } from '@/plugins/capacitor'
 import cellularPermissionHelpers from '@/mixins/cellularPermissionHelpers'
 
-export default {
-  async asyncData({ params, app, store, redirect }) {
+export default defineNuxtComponent({
+  async asyncData(nuxtApp) {
+    const { params, app, store, redirect } = legacyPageContext(nuxtApp)
     var series = await app.$nativeHttp.get(`/api/series/${params.id}`).catch((error) => {
       console.error('Failed', error)
       return false
@@ -177,8 +179,8 @@ export default {
   mounted() {
     this.$eventBus.$on('download-series-click', this.downloadSeriesClick)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$eventBus.$off('download-series-click', this.downloadSeriesClick)
   }
-}
+})
 </script>

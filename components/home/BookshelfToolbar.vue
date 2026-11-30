@@ -18,8 +18,8 @@
       </div>
     </div>
 
-    <modals-order-modal v-model="showSortModal" :order-by.sync="settings.mobileOrderBy" :descending.sync="settings.mobileOrderDesc" @change="updateOrder" />
-    <modals-filter-modal v-model="showFilterModal" :filter-by.sync="settings.mobileFilterBy" @change="updateFilter" />
+    <modals-order-modal v-model="showSortModal" v-model:orderBy="settings.mobileOrderBy" v-model:descending="settings.mobileOrderDesc" @change="updateOrder" />
+    <modals-filter-modal v-model="showFilterModal" v-model:filterBy="settings.mobileFilterBy" @change="updateFilter" />
     <modals-dialog v-model="showMoreMenuDialog" :items="menuItems" @action="clickMenuAction" />
   </div>
 </template>
@@ -156,7 +156,7 @@ export default {
     this.$eventBus.$on('bookshelf-total-entities', this.setTotalEntities)
     this.$eventBus.$on('user-settings', this.settingsUpdated)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$eventBus.$off('bookshelf-total-entities', this.setTotalEntities)
     this.$eventBus.$off('user-settings', this.settingsUpdated)
   }

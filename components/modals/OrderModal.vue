@@ -2,8 +2,8 @@
   <modals-modal v-model="show" width="90%">
     <div class="w-full h-full bg-primary rounded-lg border border-fg/20">
       <ul class="w-full rounded-lg text-base max-h-[70vh] overflow-y-auto overscroll-contain" role="listbox" aria-labelledby="listbox-label">
-        <template v-for="item in items">
-          <li :key="item.value" class="text-fg select-none relative py-4 pr-9 cursor-pointer" :class="item.value === selected ? 'bg-bg bg-opacity-50' : ''" role="option" @click="clickedOption(item.value)">
+        <template v-for="item in items" :key="item.value">
+          <li class="text-fg select-none relative py-4 pr-9 cursor-pointer" :class="item.value === selected ? 'bg-bg bg-opacity-50' : ''" role="option" @click="clickedOption(item.value)">
             <div class="flex items-center">
               <span class="font-normal ml-3 block truncate text-lg">{{ item.text }}</span>
             </div>
@@ -19,8 +19,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue', 'update:orderBy', 'update:descending', 'change'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     orderBy: String,
     descending: Boolean,
     episodes: Boolean
@@ -142,10 +143,10 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     selected: {

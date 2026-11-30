@@ -2,8 +2,8 @@
   <div>
     <div id="bookshelf" class="w-full h-full p-4 overflow-y-auto">
       <div class="flex flex-wrap justify-center">
-        <template v-for="author in authors">
-          <cards-author-card :key="author.id" :author="author" :width="cardWidth" :height="cardHeight" class="p-2" />
+        <template v-for="author in authors" :key="author.id">
+          <cards-author-card :author="author" :width="cardWidth" :height="cardHeight" class="p-2" />
         </template>
       </div>
     </div>
@@ -81,7 +81,7 @@ export default {
     this.$socket.$on('author_removed', this.authorRemoved)
     this.$eventBus.$on('library-changed', this.libraryChanged)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$socket.$off('author_added', this.authorAdded)
     this.$socket.$off('author_updated', this.authorUpdated)
     this.$socket.$off('author_removed', this.authorRemoved)

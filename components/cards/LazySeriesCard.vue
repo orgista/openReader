@@ -77,7 +77,7 @@ export default {
       return this.books.length === this.seriesBooksFinished.length
     },
     store() {
-      return this.$store || this.$nuxt.$store
+      return this.$store
     },
     currentLibraryId() {
       return this.store.state.libraries.currentLibraryId
@@ -95,15 +95,18 @@ export default {
     },
     clickCard() {
       if (!this.series) return
-      var router = this.$router || this.$nuxt.$router
+      var router = this.$router
       router.push(`/bookshelf/series/${this.seriesId}`)
     },
     imageLoaded() {
       this.imageReady = true
     },
     destroy() {
-      // destroy the vue listeners, etc
-      this.$destroy()
+      // unmount the card (it was mounted on its own by the bookshelf)
+      if (this._unmountCard) {
+        this._unmountCard()
+        return
+      }
 
       // remove the element from the DOM
       if (this.$el && this.$el.parentNode) {
@@ -118,6 +121,6 @@ export default {
       this.setEntity(this.seriesMount)
     }
   },
-  beforeDestroy() {}
+  beforeUnmount() {}
 }
 </script>

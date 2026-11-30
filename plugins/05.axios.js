@@ -1,4 +1,13 @@
-export default function ({ $axios, store, $db }) {
+import { createHttpClient } from '~/utils/httpClient'
+import { legacyContext, legacyInject } from '~/utils/nuxtCompat'
+import { setAbsAudioPlayerContext } from '~/plugins/capacitor/AbsAudioPlayer'
+
+export default defineNuxtPlugin((nuxtApp) => {
+  const { store, $db } = legacyContext(nuxtApp)
+  const $axios = createHttpClient()
+  legacyInject(nuxtApp)('axios', $axios)
+  setAbsAudioPlayerContext($axios, store)
+
   // Track if we're currently refreshing to prevent multiple refresh attempts
   let isRefreshing = false
   let failedQueue = []
@@ -47,7 +56,7 @@ export default function ({ $axios, store, $db }) {
 
     const bearerToken = store.getters['user/getToken']
     if (bearerToken) {
-      config.headers.common['Authorization'] = `Bearer ${bearerToken}`
+      config.headers['Authorization'] = `Bearer ${bearerToken}`
     } else {
       console.warn('[Axios] No Bearer Token for request')
     }
@@ -130,4 +139,4 @@ export default function ({ $axios, store, $db }) {
 
     return Promise.reject(error)
   })
-}
+})

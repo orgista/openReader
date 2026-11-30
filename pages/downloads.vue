@@ -3,8 +3,8 @@
     <p class="mb-2 text-base text-fg">{{ $strings.HeaderDownloads }} ({{ localLibraryItems.length }})</p>
 
     <div class="w-full">
-      <template v-for="(mediaItem, num) in localLibraryItems">
-        <div :key="mediaItem.id" class="w-full">
+      <template v-for="(mediaItem, num) in localLibraryItems" :key="mediaItem.id">
+        <div class="w-full">
           <nuxt-link :to="`/localMedia/item/${mediaItem.id}`" class="flex items-center">
             <div class="w-16 h-16 min-w-16 min-h-16 flex-none bg-primary relative">
               <img v-if="mediaItem.coverPathSrc" :src="mediaItem.coverPathSrc" class="w-full h-full object-contain" />
@@ -75,7 +75,7 @@ export default {
     this.$eventBus.$on('new-local-library-item', this.newLocalLibraryItem)
     this.init()
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$eventBus.$off('new-local-library-item', this.newLocalLibraryItem)
   }
 }

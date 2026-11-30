@@ -22,6 +22,7 @@
 
 <script>
 export default {
+  emits: ['play', 'delete'],
   props: {
     download: {
       type: Object,

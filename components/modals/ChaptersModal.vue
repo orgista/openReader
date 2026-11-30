@@ -41,8 +41,9 @@
 
 <script>
 export default {
+  emits: ['update:modelValue', 'select'],
   props: {
-    value: Boolean,
+    modelValue: Boolean,
     chapters: {
       type: Array,
       default: () => []
@@ -59,7 +60,7 @@ export default {
     }
   },
   watch: {
-    value(newVal) {
+    modelValue(newVal) {
       if (newVal) {
         this.$nextTick(this.scrollToChapter)
       }
@@ -68,10 +69,10 @@ export default {
   computed: {
     show: {
       get() {
-        return this.value
+        return this.modelValue
       },
       set(val) {
-        this.$emit('input', val)
+        this.$emit('update:modelValue', val)
       }
     },
     _playbackRate() {
@@ -115,7 +116,7 @@ export default {
       container.addEventListener('scroll', this.handleScroll)
     }
   },
-  beforeDestroy() {
+  beforeUnmount() {
     const container = this.$refs.container
     if (container) {
       container.removeEventListener('scroll', this.handleScroll)

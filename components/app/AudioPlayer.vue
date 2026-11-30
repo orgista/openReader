@@ -138,6 +138,7 @@ import WrappingMarquee from '@/assets/WrappingMarquee.js'
 import jumpLabelMixin from '@/mixins/jumpLabel'
 
 export default {
+  emits: ['showBookmarks', 'selectPlaybackSpeed', 'showSleepTimer', 'updateTime'],
   props: {
     bookmarks: {
       type: Array,
@@ -1005,7 +1006,7 @@ export default {
     document.body.addEventListener('touchmove', this.touchmove)
     this.$nextTick(this.init)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     if (screen.orientation) {
       // Not available on ios
       screen.orientation.removeEventListener('change', this.screenOrientationChange)

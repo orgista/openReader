@@ -19,6 +19,7 @@
 
 <script>
 export default {
+  emits: ['click'],
   props: {
     to: String,
     color: {

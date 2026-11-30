@@ -73,6 +73,7 @@ import { AbsFileSystem, AbsDownloader } from '@/plugins/capacitor'
 import CellularPermissionHelpers from '@/mixins/cellularPermissionHelpers'
 
 export default {
+  emits: ['addToPlaylist'],
   props: {
     libraryItemId: String,
     episode: {

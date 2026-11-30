@@ -24,7 +24,7 @@
       </div>
     </div>
 
-    <modals-item-more-menu-modal v-model="showMoreMenu" :library-item="selectedLibraryItem" :episode="selectedEpisode" :playlist="playlist" hide-rss-feed-option :processing.sync="processing" />
+    <modals-item-more-menu-modal v-model="showMoreMenu" :library-item="selectedLibraryItem" :episode="selectedEpisode" :playlist="playlist" hide-rss-feed-option v-model:processing="processing" />
     <div v-show="processing" class="fixed top-0 left-0 w-screen h-screen flex items-center justify-center bg-black/50 z-50">
       <ui-loading-indicator />
     </div>
@@ -32,8 +32,10 @@
 </template>
 
 <script>
-export default {
-  async asyncData({ store, params, app, redirect, route }) {
+import { legacyPageContext } from '~/utils/nuxtCompat'
+export default defineNuxtComponent({
+  async asyncData(nuxtApp) {
+    const { store, params, app, redirect, route } = legacyPageContext(nuxtApp)
     if (!store.state.user.user) {
       return redirect(`/connect?redirect=${route.path}`)
     }
@@ -168,9 +170,9 @@ export default {
     this.$socket.$on('playlist_updated', this.playlistUpdated)
     this.$socket.$on('playlist_removed', this.playlistRemoved)
   },
-  beforeDestroy() {
+  beforeUnmount() {
     this.$socket.$off('playlist_updated', this.playlistUpdated)
     this.$socket.$off('playlist_removed', this.playlistRemoved)
   }
-}
+})
 </script>

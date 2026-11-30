@@ -33,7 +33,7 @@
 </template>
 
 <script>
-import Path from 'path'
+import Path from 'pathe'
 import { Archive } from 'libarchive.js/main.js'
 import { CompressedFile } from 'libarchive.js/src/compressed-file'
 
@@ -42,6 +42,7 @@ Archive.init({
 })
 
 export default {
+  emits: ['loaded'],
   props: {
     url: String,
     libraryItem: {
@@ -362,7 +363,7 @@ export default {
     }
   },
   mounted() {},
-  beforeDestroy() {}
+  beforeUnmount() {}
 }
 </script>
 

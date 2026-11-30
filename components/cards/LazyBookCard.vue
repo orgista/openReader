@@ -104,6 +104,7 @@
 import { Capacitor } from '@capacitor/core'
 
 export default {
+  emits: ['edit', 'select'],
   props: {
     index: Number,
     width: {
@@ -353,7 +354,7 @@ export default {
       return classes
     },
     store() {
-      return this.$store || this.$nuxt.$store
+      return this.$store
     },
     userCanUpdate() {
       return this.store.getters['user/getUserCanUpdate']
@@ -458,7 +459,7 @@ export default {
       if (this.playerIsStartingPlayback) return
 
       await this.$hapticsImpact()
-      const eventBus = this.$eventBus || this.$nuxt.$eventBus
+      const eventBus = this.$eventBus
       if (this.streamIsPlaying) {
         eventBus.$emit('pause-item')
         return
@@ -484,7 +485,7 @@ export default {
         e.preventDefault()
         this.selectBtnClick()
       } else {
-        const router = this.$router || this.$nuxt.$router
+        const router = this.$router
         if (router) {
           if (this.recentEpisode) router.push(`/item/${this.libraryItemId}/${this.recentEpisode.id}`)
           else if (this.collapsedSeries) router.push(`/bookshelf/series/${this.collapsedSeries.id}`)
@@ -525,8 +526,11 @@ export default {
       this.$emit('select', this.libraryItem)
     },
     destroy() {
-      // destroy the vue listeners, etc
-      this.$destroy()
+      // unmount the card (it was mounted on its own by the bookshelf)
+      if (this._unmountCard) {
+        this._unmountCard()
+        return
+      }
 
       // remove the element from the DOM
       if (this.$el && this.$el.parentNode) {

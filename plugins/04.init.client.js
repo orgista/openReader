@@ -1,5 +1,5 @@
-import Vue from 'vue'
-import vClickOutside from 'v-click-outside'
+import { Buffer } from 'buffer'
+import Path from 'pathe'
 import { App } from '@capacitor/app'
 import { Dialog } from '@capacitor/dialog'
 import { AbsFileSystem } from '@/plugins/capacitor'
@@ -8,8 +8,29 @@ import { Clipboard } from '@capacitor/clipboard'
 import { Capacitor } from '@capacitor/core'
 import { formatDistance, format, addDays, isDate, setDefaultOptions } from 'date-fns'
 import * as locale from 'date-fns/locale'
+import { eventBus } from '~/utils/eventBus'
+import { legacyContext, legacyInject, setGlobals } from '~/utils/nuxtCompat'
 
-Vue.directive('click-outside', vClickOutside.directive)
+const globals = {}
+
+// Calls the bound handler when a click lands outside the element (replaces v-click-outside)
+const clickOutside = {
+  mounted(el, binding) {
+    el.__clickOutsideHandler = (event) => {
+      if (el === event.target || el.contains(event.target)) return
+      const value = binding.value
+      const handler = typeof value === 'function' ? value : value?.handler
+      if (typeof handler === 'function') handler(event)
+    }
+    setTimeout(() => {
+      document.addEventListener('click', el.__clickOutsideHandler, true)
+    }, 0)
+  },
+  unmounted(el) {
+    document.removeEventListener('click', el.__clickOutsideHandler, true)
+    delete el.__clickOutsideHandler
+  }
+}
 
 if (Capacitor.getPlatform() != 'web') {
   const setStatusBarStyleDark = async () => {
@@ -18,7 +39,7 @@ if (Capacitor.getPlatform() != 'web') {
   setStatusBarStyleDark()
 }
 
-Vue.prototype.$showHideStatusBar = async (show) => {
+globals.$showHideStatusBar = async (show) => {
   if (Capacitor.getPlatform() === 'web') return
   if (show) {
     StatusBar.show()
@@ -27,46 +48,46 @@ Vue.prototype.$showHideStatusBar = async (show) => {
   }
 }
 
-Vue.prototype.$isDev = process.env.NODE_ENV !== 'production'
+globals.$isDev = process.env.NODE_ENV !== 'production'
 
-Vue.prototype.$getAndroidSDKVersion = async () => {
+globals.$getAndroidSDKVersion = async () => {
   if (Capacitor.getPlatform() !== 'android') return null
   const data = await AbsFileSystem.getSDKVersion()
   if (isNaN(data?.version)) return null
   return Number(data.version)
 }
 
-Vue.prototype.$encodeUriPath = (path) => {
+globals.$encodeUriPath = (path) => {
   return path.replace(/\\/g, '/').replace(/%/g, '%25').replace(/#/g, '%23')
 }
 
-Vue.prototype.$setDateFnsLocale = (localeString) => {
+globals.$setDateFnsLocale = (localeString) => {
   if (!locale[localeString]) return 0
   return setDefaultOptions({ locale: locale[localeString] })
 }
-Vue.prototype.$dateDistanceFromNow = (unixms) => {
+globals.$dateDistanceFromNow = (unixms) => {
   if (!unixms) return ''
   return formatDistance(unixms, Date.now(), { addSuffix: true })
 }
-Vue.prototype.$formatDate = (unixms, fnsFormat = 'MM/dd/yyyy HH:mm') => {
+globals.$formatDate = (unixms, fnsFormat = 'MM/dd/yyyy HH:mm') => {
   if (!unixms) return ''
   return format(unixms, fnsFormat)
 }
-Vue.prototype.$formatJsDate = (jsdate, fnsFormat = 'MM/dd/yyyy HH:mm') => {
+globals.$formatJsDate = (jsdate, fnsFormat = 'MM/dd/yyyy HH:mm') => {
   if (!jsdate || !isDate(jsdate)) return ''
   return format(jsdate, fnsFormat)
 }
-Vue.prototype.$addDaysToToday = (daysToAdd) => {
+globals.$addDaysToToday = (daysToAdd) => {
   var date = addDays(new Date(), daysToAdd)
   if (!date || !isDate(date)) return null
   return date
 }
-Vue.prototype.$addDaysToDate = (jsdate, daysToAdd) => {
+globals.$addDaysToDate = (jsdate, daysToAdd) => {
   var date = addDays(jsdate, daysToAdd)
   if (!date || !isDate(date)) return null
   return date
 }
-Vue.prototype.$bytesPretty = (bytes, decimals = 2) => {
+globals.$bytesPretty = (bytes, decimals = 2) => {
   if (isNaN(bytes) || bytes === null) return 'Invalid Bytes'
   if (bytes === 0) {
     return '0 Bytes'
@@ -78,7 +99,7 @@ Vue.prototype.$bytesPretty = (bytes, decimals = 2) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i]
 }
 
-Vue.prototype.$elapsedPretty = (seconds, useFullNames = false) => {
+globals.$elapsedPretty = (seconds, useFullNames = false) => {
   if (seconds < 60) {
     return `${Math.floor(seconds)} sec${useFullNames ? 'onds' : ''}`
   }
@@ -94,7 +115,7 @@ Vue.prototype.$elapsedPretty = (seconds, useFullNames = false) => {
   return `${hours} ${useFullNames ? `hour${hours === 1 ? '' : 's'}` : 'hr'} ${minutes} ${useFullNames ? `minute${minutes === 1 ? '' : 's'}` : 'min'}`
 }
 
-Vue.prototype.$elapsedPrettyExtended = (seconds, useDays = true, showSeconds = true) => {
+globals.$elapsedPrettyExtended = (seconds, useDays = true, showSeconds = true) => {
   if (isNaN(seconds) || seconds === null) return ''
   seconds = Math.round(seconds)
 
@@ -122,7 +143,7 @@ Vue.prototype.$elapsedPrettyExtended = (seconds, useDays = true, showSeconds = t
   return strs.join(' ')
 }
 
-Vue.prototype.$secondsToTimestamp = (seconds) => {
+globals.$secondsToTimestamp = (seconds) => {
   let _seconds = seconds
   let _minutes = Math.floor(seconds / 60)
   _seconds -= _minutes * 60
@@ -135,7 +156,7 @@ Vue.prototype.$secondsToTimestamp = (seconds) => {
   return `${_hours}:${_minutes.toString().padStart(2, '0')}:${_seconds.toString().padStart(2, '0')}`
 }
 
-Vue.prototype.$secondsToTimestampFull = (seconds) => {
+globals.$secondsToTimestampFull = (seconds) => {
   let _seconds = Math.round(seconds)
   let _minutes = Math.floor(seconds / 60)
   _seconds -= _minutes * 60
@@ -145,7 +166,7 @@ Vue.prototype.$secondsToTimestampFull = (seconds) => {
   return `${_hours.toString().padStart(2, '0')}:${_minutes.toString().padStart(2, '0')}:${_seconds.toString().padStart(2, '0')}`
 }
 
-Vue.prototype.$sanitizeFilename = (input, colonReplacement = ' - ') => {
+globals.$sanitizeFilename = (input, colonReplacement = ' - ') => {
   if (typeof input !== 'string') {
     return false
   }
@@ -190,14 +211,14 @@ function xmlToJson(xml) {
   }
   return json
 }
-Vue.prototype.$xmlToJson = xmlToJson
+globals.$xmlToJson = xmlToJson
 
 const encode = (text) => encodeURIComponent(Buffer.from(text).toString('base64'))
-Vue.prototype.$encode = encode
+globals.$encode = encode
 const decode = (text) => Buffer.from(decodeURIComponent(text), 'base64').toString()
-Vue.prototype.$decode = decode
+globals.$decode = decode
 
-Vue.prototype.$setOrientationLock = (orientationLockSetting) => {
+globals.$setOrientationLock = (orientationLockSetting) => {
   if (!window.screen?.orientation) return
 
   if (orientationLockSetting == 'PORTRAIT') {
@@ -213,7 +234,7 @@ Vue.prototype.$setOrientationLock = (orientationLockSetting) => {
   }
 }
 
-Vue.prototype.$copyToClipboard = (str) => {
+globals.$copyToClipboard = (str) => {
   return Clipboard.write({
     string: str
   })
@@ -221,7 +242,7 @@ Vue.prototype.$copyToClipboard = (str) => {
 
 // SOURCE: https://gist.github.com/spyesx/561b1d65d4afb595f295
 //   modified: allowed underscores
-Vue.prototype.$sanitizeSlug = (str) => {
+globals.$sanitizeSlug = (str) => {
   if (!str) return ''
 
   str = str.replace(/^\s+|\s+$/g, '') // trim
@@ -268,8 +289,11 @@ function isValidVersion(currentVersion, minVersion) {
   return true
 }
 
-export default ({ store, app }, inject) => {
-  const eventBus = new Vue()
+export default defineNuxtPlugin((nuxtApp) => {
+  const { store, app } = legacyContext(nuxtApp)
+  const inject = legacyInject(nuxtApp)
+  nuxtApp.vueApp.directive('click-outside', clickOutside)
+  setGlobals(nuxtApp, globals)
   inject('eventBus', eventBus)
 
   inject('isValidVersion', isValidVersion)
@@ -314,8 +338,8 @@ export default ({ store, app }, inject) => {
     }
     if (!canGoBack) {
       const { value } = await Dialog.confirm({
-        title: eventBus.$strings.HeaderConfirm,
-        message: eventBus.$strings.MessageConfirmAppExit
+        title: nuxtApp.vueApp.config.globalProperties.$strings.HeaderConfirm,
+        message: nuxtApp.vueApp.config.globalProperties.$strings.MessageConfirmAppExit
       })
       if (value) {
         App.exitApp()
@@ -332,6 +356,6 @@ export default ({ store, app }, inject) => {
   App.addListener('appUrlOpen', (data) => {
     eventBus.$emit('url-open', data.url)
   })
-}
+})
 
 export { encode, decode }
