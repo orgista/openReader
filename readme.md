@@ -67,7 +67,6 @@ Required Software:
 
 - [Android Studio](https://developer.android.com/studio)
 - [Node.js](https://nodejs.org/en/) (version 20)
-- [Cocoapods](https://guides.cocoapods.org/using/getting-started.html#installation)
 - [Android SDK](https://developer.android.com/studio)
 
 <details>
@@ -76,7 +75,7 @@ Required Software:
 <p>
 
 ```zsh
-brew install android-studio node cocoapods
+brew install android-studio node
 ```
 
 </p>
@@ -156,7 +155,8 @@ Required Software:
 
 - [Xcode](https://developer.apple.com/xcode/)
 - [Node.js](https://nodejs.org/en/)
-- [Cocoapods](https://guides.cocoapods.org/using/getting-started.html#installation)
+
+The iOS app uses Swift Package Manager (no CocoaPods). `npx cap sync` writes the plugin package list to `ios/App/CapApp-SPM` and points the plugins at the local Capacitor package, so run it before the first Xcode build and after changing plugins. Xcode fetches Realm and Alamofire itself.
 
 ### Start working on the iOS app
 

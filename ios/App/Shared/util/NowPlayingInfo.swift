@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import UIKit
 import MediaPlayer
 
 struct NowPlayingMetadata {

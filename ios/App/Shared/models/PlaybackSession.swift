@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import UIKit
 import RealmSwift
          
 class PlaybackSession: Object, Codable, Deletable {
