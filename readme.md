@@ -12,6 +12,8 @@ The active implementation is on the `native-rewrite` branch:
 
 The inherited Nuxt, Capacitor, `android`, and `ios` directories remain temporarily for protocol comparison. New features must not be added there.
 
+The inherited `ios` shell builds with Swift Package Manager. Run `npx cap sync ios` before the first Xcode build and after plugin changes; it writes `ios/App/CapApp-SPM` and points the plugins at the local Capacitor package. Xcode fetches Realm and Alamofire.
+
 ## Current Milestone
 
 Android currently provides:
